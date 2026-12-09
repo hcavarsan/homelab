@@ -7,6 +7,7 @@ variable "proxmox" {
     password = string
     token_name = optional(string)
   })
+  sensitive = true
 }
 
 variable "talos" {
@@ -42,6 +43,12 @@ variable "network" {
   }
 }
 
+variable "cloudflare_token" {
+  description = "Cloudflare API token used by cert-manager and external-dns."
+  type        = string
+  sensitive   = true
+}
+
 variable "kubernetes" {
   type = object({
     version        = string
@@ -57,7 +64,6 @@ variable "kubernetes" {
     private_key_file_path       = string
     public_key_file_path    = string
     known_hosts     = string
-    cloudflare_token = string
   })
 
   default = {
@@ -77,7 +83,6 @@ variable "kubernetes" {
     private_key_file_path = "value"
     public_key_file_path = "value"
     known_hosts = "value"
-    cloudflare_token = "aaaa"
   }
 
   validation {

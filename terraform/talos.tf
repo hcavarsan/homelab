@@ -27,7 +27,7 @@ data "talos_machine_configuration" "this" {
           node_ip = each.value
           control_plane_vip = cidrhost(var.network.cidr, var.network.control_plane_vip)
 
-          cloudflare_token = var.kubernetes.cloudflare_token
+          cloudflare_token = var.cloudflare_token
 
           identity         = "${file(var.kubernetes.private_key_file_path)}"
           identitypub      = "${file(var.kubernetes.public_key_file_path)}"
