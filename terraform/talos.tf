@@ -11,38 +11,38 @@ data "talos_machine_configuration" "this" {
   machine_secrets  = talos_machine_secrets.this.machine_secrets
 
   kubernetes_version = var.kubernetes.version
-  talos_version = "v${var.talos.version}"
+  talos_version      = "v${var.talos.version}"
 
   config_patches = [
     templatefile(split("-", each.key)[1] == "control" ?
-        "${path.module}/templates/controlplane.yaml.tpl" :
-        "${path.module}/templates/worker.yaml.tpl" ,
+      "${path.module}/templates/controlplane.yaml.tpl" :
+      "${path.module}/templates/worker.yaml.tpl",
       merge(
         { for k, v in var.network : "network_${k}" => v },
         { for k, v in var.kubernetes : "kubernetes_${k}" => v },
         { for k, v in var.talos : "talos_${k}" => v },
         {
-          proxmox_node = local.proxmox_node
-          hostname = each.key
-          node_ip = each.value
+          proxmox_node      = local.proxmox_node
+          hostname          = each.key
+          node_ip           = each.value
           control_plane_vip = cidrhost(var.network.cidr, var.network.control_plane_vip)
 
           cloudflare_token = var.kubernetes.cloudflare_token
 
-          identity         = "${file(var.kubernetes.private_key_file_path)}"
-          identitypub      = "${file(var.kubernetes.public_key_file_path)}"
-          knownhosts       = var.kubernetes.known_hosts
-          manifests_cilium = data.helm_template.cilium.manifest
-          manifests_promox_ccm = data.helm_template.proxmox-ccm.manifest
+          identity               = "${file(var.kubernetes.private_key_file_path)}"
+          identitypub            = "${file(var.kubernetes.public_key_file_path)}"
+          knownhosts             = var.kubernetes.known_hosts
+          manifests_cilium       = data.helm_template.cilium.manifest
+          manifests_promox_ccm   = data.helm_template.proxmox-ccm.manifest
           manifests_csr_approver = data.helm_template.csr-approver.manifest
           manifests_external_dns = data.helm_template.external-dns.manifest
-          manifests_csi_proxmox = data.helm_template.proxmox-ccm-csi-plugin.manifest
+          manifests_csi_proxmox  = data.helm_template.proxmox-ccm-csi-plugin.manifest
           # network
-          pod_cidr = local.pod_cidr
-          service_cidr = local.service_cidr
-          new_subnet_bits = local.new_subnet_bits
+          pod_cidr                   = local.pod_cidr
+          service_cidr               = local.service_cidr
+          new_subnet_bits            = local.new_subnet_bits
           available_hosts_per_subnet = local.available_hosts_per_subnet
-          test = true
+          test                       = true
         }
       )
     )
@@ -57,7 +57,7 @@ resource "talos_machine_configuration_apply" "this" {
   node                        = each.value
 
   provisioner "local-exec" {
-    when = destroy
+    when    = destroy
     command = <<-EOF
       set -x
       talosctl \
@@ -79,21 +79,21 @@ resource "talos_machine_configuration_apply" "this" {
 }
 
 resource "talos_machine_bootstrap" "this" {
-  endpoint = cidrhost(var.network.cidr, var.network.control_first_ip)
-  node = cidrhost(var.network.cidr, var.network.control_first_ip)
+  endpoint             = cidrhost(var.network.cidr, var.network.control_first_ip)
+  node                 = cidrhost(var.network.cidr, var.network.control_first_ip)
   client_configuration = talos_machine_secrets.this.client_configuration
 }
 
 data "talos_client_configuration" "this" {
-  cluster_name = var.kubernetes.cluster_name
+  cluster_name         = var.kubernetes.cluster_name
   client_configuration = talos_machine_secrets.this.client_configuration
 
   endpoints = concat(
     [
       cidrhost(var.network.cidr, var.network.control_plane_vip)
-    ],[
+      ], [
       for key, value in local.machines :
-        value if split("-", key)[1] == "control"
+      value if split("-", key)[1] == "control"
     ]
   )
 
@@ -107,7 +107,7 @@ resource "local_sensitive_file" "talosconfig" {
   filename = "${path.module}/talosconfig.yaml"
 
   provisioner "local-exec" {
-    when = create
+    when    = create
     command = <<-EOF
       talosctl \
         --talosconfig=talosconfig.yaml \
@@ -117,7 +117,7 @@ resource "local_sensitive_file" "talosconfig" {
   }
 
   provisioner "local-exec" {
-    when = destroy
+    when    = destroy
     command = "rm -f kubeconfig.yaml"
   }
 

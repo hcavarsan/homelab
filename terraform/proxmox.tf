@@ -21,15 +21,15 @@ resource "null_resource" "import_disk" {
   # Trigger re-provisioning whenever the disk image changes.
   triggers = {
     talos_version = var.talos.version
-    talos_arch = var.talos.arch
-    vm_id = proxmox_virtual_environment_vm.talos.vm_id
+    talos_arch    = var.talos.arch
+    vm_id         = proxmox_virtual_environment_vm.talos.vm_id
   }
 }
 
 resource "proxmox_virtual_environment_vm" "talos" {
   node_name = local.proxmox_node
 
-  name = "talos-${var.kubernetes.cluster_name}"
+  name        = "talos-${var.kubernetes.cluster_name}"
   description = "TalOS VM to deploy kubernetes"
 
   memory {
@@ -37,13 +37,13 @@ resource "proxmox_virtual_environment_vm" "talos" {
   }
 
   network_device {
-    bridge = "vmbr0"
+    bridge   = "vmbr0"
     firewall = false
   }
 
   cpu {
     cores = 2
-    type = "kvm64"
+    type  = "kvm64"
   }
 
   kvm_arguments = "-cpu kvm64,+cx16,+lahf_lm,+popcnt,+sse3,+ssse3,+sse4.1,+sse4.2"
@@ -58,13 +58,13 @@ resource "proxmox_virtual_environment_vm" "talos" {
 
 
   boot_order = ["scsi0", "net0"]
-  started = false
-  template = true
+  started    = false
+  template   = true
 }
 
 resource "null_resource" "proxmox-ccm-token" {
   provisioner "local-exec" {
-    when = create
+    when    = create
     command = <<-EOF
       TICKET_DATA=$(curl -s --insecure -X POST \
         https://${var.proxmox.host}:8006/api2/json/access/ticket \
@@ -82,7 +82,7 @@ resource "null_resource" "proxmox-ccm-token" {
   }
 
   provisioner "local-exec" {
-    when = destroy
+    when    = destroy
     command = <<-EOF
       set +e
 
