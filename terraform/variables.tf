@@ -1,10 +1,10 @@
 variable "proxmox" {
   type = object({
-    host = string
-    ssh_user = optional(string)
-    ssh_pass = optional(string)
-    username = string
-    password = string
+    host       = string
+    ssh_user   = optional(string)
+    ssh_pass   = optional(string)
+    username   = string
+    password   = string
     token_name = optional(string)
   })
 }
@@ -12,72 +12,72 @@ variable "proxmox" {
 variable "talos" {
   type = object({
     version = string
-    arch = string
+    arch    = string
   })
 
   default = {
     version = "1.6.1"
-    arch = "amd64"
+    arch    = "amd64"
   }
 }
 
 variable "network" {
   type = object({
-    cidr = string
-    gateway = string
-    dns_servers = set(string)
-    domain = optional(string)
+    cidr              = string
+    gateway           = string
+    dns_servers       = set(string)
+    domain            = optional(string)
     control_plane_vip = number
-    control_first_ip = number
-    worker_first_ip = number
+    control_first_ip  = number
+    worker_first_ip   = number
   })
 
   default = {
-    cidr = "192.168.0.0/24"
-    gateway = "192.168.0.1"
-    dns_servers = ["8.8.8.8"]
+    cidr              = "192.168.0.0/24"
+    gateway           = "192.168.0.1"
+    dns_servers       = ["8.8.8.8"]
     control_plane_vip = 100
-    control_first_ip = 101
-    worker_first_ip = 103
+    control_first_ip  = 101
+    worker_first_ip   = 103
   }
 }
 
 variable "kubernetes" {
   type = object({
-    version        = string
-    cluster_name   = string
-    cluster_domain = string
-    cluster_cidr   = string
-    max_nodes      = number
-    controls       = number
-    workers        = number
-    node_cpus      = number
-    node_ram       = number
-    node_disk      = number
-    private_key_file_path       = string
-    public_key_file_path    = string
-    known_hosts     = string
-    cloudflare_token = string
+    version               = string
+    cluster_name          = string
+    cluster_domain        = string
+    cluster_cidr          = string
+    max_nodes             = number
+    controls              = number
+    workers               = number
+    node_cpus             = number
+    node_ram              = number
+    node_disk             = number
+    private_key_file_path = string
+    public_key_file_path  = string
+    known_hosts           = string
+    cloudflare_token      = string
   })
 
   default = {
-    version        = "1.27.8"
+    version = "1.27.8"
 
     cluster_name   = "lab"
     cluster_domain = "cluster.local"
     cluster_cidr   = "192.168.192.0/22"
 
-    max_nodes      = 4
-    controls       = 1
-    workers        = 0
+    max_nodes = 4
+    controls  = 1
+    workers   = 0
 
-    node_cpus      = 4
-    node_ram       = 4096
-    node_disk      = 32
+    node_cpus             = 4
+    node_ram              = 4096
+    node_disk             = 32
     private_key_file_path = "value"
-    public_key_file_path = "value"
-    known_hosts = "value"
-    cloudflare_token = "aaaa"
+    public_key_file_path  = "value"
+    known_hosts           = "value"
+    cloudflare_token      = "aaaa"
   }
 
   validation {

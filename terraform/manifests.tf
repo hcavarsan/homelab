@@ -86,19 +86,19 @@ data "helm_template" "cilium" {
   ]
 
   set {
-    name = "securityContext.capabilities.ciliumAgent"
+    name  = "securityContext.capabilities.ciliumAgent"
     value = "{CHOWN,KILL,NET_ADMIN,NET_RAW,IPC_LOCK,SYS_ADMIN,SYS_RESOURCE,DAC_OVERRIDE,FOWNER,SETGID,SETUID}"
   }
 
   set {
-    name = "securityContext.capabilities.cleanCiliumState"
+    name  = "securityContext.capabilities.cleanCiliumState"
     value = "{NET_ADMIN,SYS_ADMIN,SYS_RESOURCE}"
   }
 }
 
 resource "null_resource" "proxmox-ccm" {
   provisioner "local-exec" {
-    when = create
+    when    = create
     command = <<-EOF
       git clone \
         --filter=tree:0 \
@@ -112,13 +112,13 @@ resource "null_resource" "proxmox-ccm" {
   }
 
   provisioner "local-exec" {
-    when = destroy
+    when    = destroy
     command = "rm -rf proxmox-ccm"
   }
 }
 
 data "helm_template" "proxmox-ccm" {
-  name = "proxmox-ccm"
+  name      = "proxmox-ccm"
   namespace = "kube-system"
 
   chart = "${path.module}/proxmox-ccm/charts/proxmox-cloud-controller-manager"
@@ -142,7 +142,7 @@ data "helm_template" "proxmox-ccm" {
   ]
 
   set_sensitive {
-    name = "config.clusters[0].token_secret"
+    name  = "config.clusters[0].token_secret"
     value = data.external.proxmox-ccm-token.result.value
   }
 
@@ -150,11 +150,11 @@ data "helm_template" "proxmox-ccm" {
 }
 
 data "helm_template" "csr-approver" {
-  name = "csr-approver"
-  namespace = "kube-system"
+  name       = "csr-approver"
+  namespace  = "kube-system"
   repository = "https://postfinance.github.io/kubelet-csr-approver"
 
-  chart = "kubelet-csr-approver"
+  chart   = "kubelet-csr-approver"
   version = "1.0.4"
 
   values = [<<-EOF
@@ -186,11 +186,11 @@ data "helm_template" "csr-approver" {
 
 
 data "helm_template" "external-dns" {
-  name = "external-dns"
-  namespace = "external-dns"
+  name       = "external-dns"
+  namespace  = "external-dns"
   repository = "https://kubernetes-sigs.github.io/external-dns/"
 
-  chart = "external-dns"
+  chart   = "external-dns"
   version = "1.14.2"
 
   values = [<<-EOF
@@ -220,11 +220,11 @@ data "helm_template" "external-dns" {
 
 
 data "helm_template" "proxmox-ccm-csi-plugin" {
-  name = "csi-proxmox"
-  namespace = "csi-proxmox"
-  verify = false
+  name       = "csi-proxmox"
+  namespace  = "csi-proxmox"
+  verify     = false
   repository = "oci://ghcr.io/sergelogvinov/charts/"
-  chart = "proxmox-csi-plugin"
+  chart      = "proxmox-csi-plugin"
 
   version = "0.1.16"
 
@@ -255,7 +255,7 @@ data "helm_template" "proxmox-ccm-csi-plugin" {
   ]
 
   set_sensitive {
-    name = "config.clusters[0].token_secret"
+    name  = "config.clusters[0].token_secret"
     value = data.external.proxmox-ccm-token.result.value
   }
 
