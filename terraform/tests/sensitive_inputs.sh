@@ -21,7 +21,7 @@ terraform init -input=false >/dev/null
 
 fail=0
 for expr in var.proxmox var.proxmox.password var.cloudflare_token; do
-  out=$(echo "$expr" | terraform console -var-file=test.tfvars 2>&1)
+  out=$(echo "$expr" | terraform console -var-file=test.tfvars 2>/dev/null)
   if [ "$out" != "(sensitive value)" ]; then
     echo "FAIL: $expr is not sensitive: $out"
     fail=1
