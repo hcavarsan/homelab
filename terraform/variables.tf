@@ -7,6 +7,7 @@ variable "proxmox" {
     password   = string
     token_name = optional(string)
   })
+  sensitive = true
 }
 
 variable "talos" {
@@ -42,6 +43,14 @@ variable "network" {
   }
 }
 
+# Kept out of the kubernetes object: marking that object sensitive would
+# make the for_each keys derived from kubernetes.cluster_name sensitive.
+variable "cloudflare_token" {
+  type      = string
+  default   = "aaaa"
+  sensitive = true
+}
+
 variable "kubernetes" {
   type = object({
     version               = string
@@ -57,7 +66,6 @@ variable "kubernetes" {
     private_key_file_path = string
     public_key_file_path  = string
     known_hosts           = string
-    cloudflare_token      = string
   })
 
   default = {
@@ -77,7 +85,6 @@ variable "kubernetes" {
     private_key_file_path = "value"
     public_key_file_path  = "value"
     known_hosts           = "value"
-    cloudflare_token      = "aaaa"
   }
 
   validation {
