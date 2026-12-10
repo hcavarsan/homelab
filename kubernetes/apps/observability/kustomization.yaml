@@ -4,6 +4,5 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./grafana/ks.yaml
-  - ./homarr/ks.yaml
   - ./kube-prometheus-stack/ks.yaml
 
