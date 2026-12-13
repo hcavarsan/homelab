@@ -10,6 +10,9 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./kubernetes/apps/observability/grafana/app
+  dependsOn:
+    - name: kube-prometheus-stack
+      namespace: flux-system
   prune: true
   sourceRef:
     kind: GitRepository
