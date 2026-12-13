@@ -90,10 +90,6 @@ locals {
   proxmox_node = data.proxmox_virtual_environment_nodes.self.names[0]
 }
 
-data "proxmox_virtual_environment_datastores" "self" {
-  node_name = local.proxmox_node
-}
-
 locals {
   # picks the first iso datastore
   proxmox_iso_datastore = "nvme"
