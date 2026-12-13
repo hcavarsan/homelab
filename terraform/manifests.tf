@@ -85,15 +85,16 @@ data "helm_template" "cilium" {
   EOF
   ]
 
-  set {
-    name  = "securityContext.capabilities.ciliumAgent"
-    value = "{CHOWN,KILL,NET_ADMIN,NET_RAW,IPC_LOCK,SYS_ADMIN,SYS_RESOURCE,DAC_OVERRIDE,FOWNER,SETGID,SETUID}"
-  }
-
-  set {
-    name  = "securityContext.capabilities.cleanCiliumState"
-    value = "{NET_ADMIN,SYS_ADMIN,SYS_RESOURCE}"
-  }
+  set = [
+    {
+      name  = "securityContext.capabilities.ciliumAgent"
+      value = "{CHOWN,KILL,NET_ADMIN,NET_RAW,IPC_LOCK,SYS_ADMIN,SYS_RESOURCE,DAC_OVERRIDE,FOWNER,SETGID,SETUID}"
+    },
+    {
+      name  = "securityContext.capabilities.cleanCiliumState"
+      value = "{NET_ADMIN,SYS_ADMIN,SYS_RESOURCE}"
+    },
+  ]
 }
 
 resource "null_resource" "proxmox-ccm" {
@@ -141,10 +142,12 @@ data "helm_template" "proxmox-ccm" {
   EOF
   ]
 
-  set_sensitive {
-    name  = "config.clusters[0].token_secret"
-    value = data.external.proxmox-ccm-token.result.value
-  }
+  set_sensitive = [
+    {
+      name  = "config.clusters[0].token_secret"
+      value = data.external.proxmox-ccm-token.result.value
+    },
+  ]
 
   depends_on = [null_resource.proxmox-ccm]
 }
@@ -254,9 +257,11 @@ data "helm_template" "proxmox-ccm-csi-plugin" {
   EOF
   ]
 
-  set_sensitive {
-    name  = "config.clusters[0].token_secret"
-    value = data.external.proxmox-ccm-token.result.value
-  }
+  set_sensitive = [
+    {
+      name  = "config.clusters[0].token_secret"
+      value = data.external.proxmox-ccm-token.result.value
+    },
+  ]
 
 }

@@ -2,27 +2,27 @@ terraform {
   required_providers {
     null = {
       source  = "hashicorp/null"
-      version = "3.2.1"
+      version = "3.3.2"
     }
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.44.0"
+      version = "0.125.2"
     }
     talos = {
       source  = "siderolabs/talos"
-      version = "0.4.0"
+      version = "0.12.0"
     }
     helm = {
       source  = "hashicorp/helm"
-      version = "2.12.1"
+      version = "3.3.0"
     }
     external = {
       source  = "hashicorp/external"
-      version = "2.3.2"
+      version = "2.4.2"
     }
     local = {
       source  = "hashicorp/local"
-      version = "2.4.1"
+      version = "2.9.1"
     }
   }
 
