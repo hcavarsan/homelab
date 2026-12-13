@@ -46,6 +46,7 @@ spec:
               - *host
       alertmanagerSpec:
         replicas: 2
+        # created out of band, see ./resources/alertmanager.yaml
         useExistingSecret: true
         configSecret: alertmanager-secret
         storage:

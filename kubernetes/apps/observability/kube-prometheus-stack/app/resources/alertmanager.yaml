@@ -1,4 +1,14 @@
 ---
+# Source of the `alertmanager-secret` Secret that the HelmRelease reads with
+# `alertmanager.alertmanagerSpec.useExistingSecret`. Nothing in this repo
+# applies it: the credentials stay out of git. Render it and create the
+# Secret out of band:
+#
+#   export ALERTMANAGER_HEARTBEAT_URL=... ALERTMANAGER_PUSHOVER_TOKEN=... PUSHOVER_USER_KEY=...
+#   envsubst '$ALERTMANAGER_HEARTBEAT_URL $ALERTMANAGER_PUSHOVER_TOKEN $PUSHOVER_USER_KEY' \
+#     < alertmanager.yaml > /tmp/alertmanager.yaml
+#   kubectl -n observability create secret generic alertmanager-secret \
+#     --from-file=alertmanager.yaml=/tmp/alertmanager.yaml
 global:
   resolve_timeout: 5m
 route:
@@ -31,38 +41,37 @@ receivers:
   - name: heartbeat
     webhook_configs:
       - send_resolved: true
-        url: "{{ .ALERTMANAGER_HEARTBEAT_URL }}"
+        url: "${ALERTMANAGER_HEARTBEAT_URL}"
   - name: "null"
   - name: pushover
     pushover_configs:
       - html: true
-        # Compooters are hard
         message: |-
-          {{ "{{-" }} range .Alerts {{ "}}" }}
-            {{ "{{-" }} if ne .Annotations.description "" {{ "}}" }}
-              {{ "{{" }} .Annotations.description {{ "}}" }}
-            {{ "{{-" }} else if ne .Annotations.summary "" {{ "}}" }}
-              {{ "{{" }} .Annotations.summary {{ "}}" }}
-            {{ "{{-" }} else if ne .Annotations.message "" {{ "}}" }}
-              {{ "{{" }} .Annotations.message {{ "}}" }}
-            {{ "{{-" }} else {{ "}}" }}
+          {{- range .Alerts }}
+            {{- if ne .Annotations.description "" }}
+              {{ .Annotations.description }}
+            {{- else if ne .Annotations.summary "" }}
+              {{ .Annotations.summary }}
+            {{- else if ne .Annotations.message "" }}
+              {{ .Annotations.message }}
+            {{- else }}
               Alert description not available
-            {{ "{{-" }} end {{ "}}" }}
-            {{ "{{-" }} if gt (len .Labels.SortedPairs) 0 {{ "}}" }}
+            {{- end }}
+            {{- if gt (len .Labels.SortedPairs) 0 }}
               <small>
-              {{ "{{-" }} range .Labels.SortedPairs {{ "}}" }}
-                <b>{{ "{{" }} .Name {{ "}}" }}:</b> {{ "{{" }} .Value {{ "}}" }}
-              {{ "{{-" }} end {{ "}}" }}
+              {{- range .Labels.SortedPairs }}
+                <b>{{ .Name }}:</b> {{ .Value }}
+              {{- end }}
               </small>
-            {{ "{{-" }} end {{ "}}" }}
-          {{ "{{-" }} end {{ "}}" }}
+            {{- end }}
+          {{- end }}
         priority: |-
-          {{ "{{" }} if eq .Status "firing" {{ "}}" }}1{{ "{{" }} else {{ "}}" }}0{{ "{{" }} end {{ "}}" }}
+          {{ if eq .Status "firing" }}1{{ else }}0{{ end }}
         send_resolved: true
         sound: gamelan
         title: >-
-          {{ "{{" }} .CommonLabels.alertname {{ "}}" }}
-          [{{ "{{" }} .Status | toUpper {{ "}}" }}{{ "{{" }} if eq .Status "firing" {{ "}}" }}:{{ "{{" }} .Alerts.Firing | len {{ "}}" }}{{ "{{" }} end {{ "}}" }}]
-        token: "{{ .ALERTMANAGER_PUSHOVER_TOKEN }}"
+          {{ .CommonLabels.alertname }}
+          [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}]
+        token: "${ALERTMANAGER_PUSHOVER_TOKEN}"
         url_title: View in Alertmanager
-        user_key: "{{ .PUSHOVER_USER_KEY }}"
+        user_key: "${PUSHOVER_USER_KEY}"
