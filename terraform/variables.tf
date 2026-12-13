@@ -47,7 +47,6 @@ variable "network" {
 # make the for_each keys derived from kubernetes.cluster_name sensitive.
 variable "cloudflare_token" {
   type      = string
-  default   = "aaaa"
   sensitive = true
 }
 
